@@ -77,6 +77,49 @@ def detect_document(image):
     return best
 
 
+def order_points(points):
+    center = points.mean(axis=0)
+    angles = np.arctan2(
+        points[:, 1] - center[1],
+        points[:, 0] - center[0]
+    )
+
+    ordered = points[np.argsort(angles)]
+    start = np.argmin(ordered.sum(axis=1))
+
+    return np.roll(ordered, -start, axis=0).astype(np.float32)
+
+
+def perspective_transform(image, points):
+    rect = order_points(points)
+    tl, tr, br, bl = rect
+
+    width_a = np.linalg.norm(br - bl)
+    width_b = np.linalg.norm(tr - tl)
+    width = max(2, int(max(width_a, width_b)))
+
+    height_a = np.linalg.norm(tr - br)
+    height_b = np.linalg.norm(tl - bl)
+    height = max(2, int(max(height_a, height_b)))
+
+    destination = np.array([
+        [0, 0],
+        [width - 1, 0],
+        [width - 1, height - 1],
+        [0, height - 1]
+    ], dtype=np.float32)
+
+    matrix = cv2.getPerspectiveTransform(
+        rect, destination
+    )
+
+    scanned = cv2.warpPerspective(
+        image, matrix, (width, height)
+    )
+
+    return scanned
+
+
 def main():
     path = input("Enter image path: ").strip('"')
     image = load_image(path)
@@ -97,7 +140,12 @@ def main():
             5
         )
 
+        scanned = perspective_transform(image, document)
+
+        cv2.imshow("Scanned Document", resize_preview(scanned))
+
         print("Document detected successfully.")
+        print("Perspective correction completed.")
 
     else:
         print("Document not detected.")
