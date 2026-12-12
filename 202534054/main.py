@@ -120,6 +120,35 @@ def perspective_transform(image, points):
     return scanned
 
 
+def apply_scan_filters(image):
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+
+    kernel = np.ones((31, 31), np.uint8)
+
+    background = cv2.morphologyEx(
+        gray, cv2.MORPH_CLOSE, kernel
+    )
+
+    background = cv2.GaussianBlur(
+        background, (31, 31), 0
+    )
+
+    enhanced = cv2.divide(
+        gray, np.maximum(background, 1), scale=255
+    )
+
+    binary = cv2.adaptiveThreshold(
+        enhanced,
+        255,
+        cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+        cv2.THRESH_BINARY,
+        31,
+        12
+    )
+
+    return gray, enhanced, binary
+
+
 def main():
     path = input("Enter image path: ").strip('"')
     image = load_image(path)
@@ -142,10 +171,16 @@ def main():
 
         scanned = perspective_transform(image, document)
 
+        gray, enhanced, binary = apply_scan_filters(scanned)
+
         cv2.imshow("Scanned Document", resize_preview(scanned))
+        cv2.imshow("Grayscale", resize_preview(gray))
+        cv2.imshow("Enhanced", resize_preview(enhanced))
+        cv2.imshow("Black and White", resize_preview(binary))
 
         print("Document detected successfully.")
         print("Perspective correction completed.")
+        print("Scan filters applied successfully.")
 
     else:
         print("Document not detected.")
