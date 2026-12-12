@@ -4,7 +4,7 @@ import base64
 import os
 import cv2
 
-from main import (
+from scanner import (
     load_image,
     detect_document,
     perspective_transform,
