@@ -18,10 +18,10 @@ It calculates the average color and brightness, visualizes color distribution th
 
 ## 3. Technologies
 
-* **Python**
-* **OpenCV**
-* **Numpy**
-* **Matplotlib**
+* **Python:** 3.14.7
+* **OpenCV:** 4.10.0.84
+* **Numpy:** 2.5.5
+* **Matplotlib:** 3.11.2
 
 ---
 
@@ -35,27 +35,43 @@ It calculates the average color and brightness, visualizes color distribution th
 
 ---
 
-## 5. Execution Results
+## 5. Install the required libraries
 
-### 5.1 Original Image
+```bash
+pip install opencv-python numpy matplotlib
+```
+
+Place an image file at `images/test.jpg`.
+
+Run the program:
+
+```bash
+python main.py
+```
+
+---
+
+## 6. Execution Results
+
+### 6.1 Original Image
 
 ![Original Image](result/original_image.jpg)
 
-### 5.2 Average Color
+### 6.2 Average Color
 
 ![Average Color](result/average_color.png)
 
-### 5.3 Color Histogram
+### 6.3 Color Histogram
 
 ![Color Histogram](result/histogram.png)
 
-### 5.4 Analysis Result
+### 6.4 Analysis Result
 
 ![Analysis Result](result/analysis_result.png)
 
 ---
 
-## 6. Notes
+## 7. Notes
 
 - The program analysis images but does not modify the original image.
 - Brightness recommendations are based on simple thresholds.
