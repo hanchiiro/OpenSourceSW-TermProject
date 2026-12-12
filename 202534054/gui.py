@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import base64
+import os
 import cv2
 
 from main import (
@@ -49,6 +50,12 @@ class DocumentScanner:
             self.update_result
         )
 
+        ttk.Button(
+            toolbar,
+            text="Save Image",
+            command=self.save_image
+        ).pack(side="left", padx=5)
+
         panel = ttk.Frame(root, padding=10)
         panel.pack(fill="both", expand=True)
 
@@ -94,7 +101,6 @@ class DocumentScanner:
             return
 
         data = base64.b64encode(encoded.tobytes())
-
         photo = tk.PhotoImage(data=data)
 
         label.configure(image=photo)
@@ -177,6 +183,56 @@ class DocumentScanner:
                 self.results[selected],
                 self.result_label
             )
+
+    def save_image(self):
+        selected = self.mode.get()
+
+        if selected not in self.results:
+            messagebox.showwarning(
+                "Warning",
+                "Please scan an image first."
+            )
+            return
+
+        path = filedialog.asksaveasfilename(
+            defaultextension=".png",
+            initialfile="scanned_document.png",
+            filetypes=[
+                ("PNG Image", "*.png"),
+                ("JPEG Image", "*.jpg *.jpeg")
+            ]
+        )
+
+        if not path:
+            return
+
+        try:
+            extension = os.path.splitext(path)[1].lower()
+
+            if extension not in (".png", ".jpg", ".jpeg"):
+                raise ValueError("Unsupported file format.")
+
+            image = self.results[selected]
+
+            success, encoded = cv2.imencode(
+                extension, image
+            )
+
+            if not success:
+                raise ValueError("Failed to encode image.")
+
+            encoded.tofile(path)
+
+            self.status.set("Image saved successfully.")
+
+            messagebox.showinfo(
+                "Success",
+                "Image saved successfully."
+            )
+
+        except Exception as error:
+            self.status.set("Failed to save image.")
+            messagebox.showerror("Error", str(error))
 
 
 if __name__ == "__main__":
