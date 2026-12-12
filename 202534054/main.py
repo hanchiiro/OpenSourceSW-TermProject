@@ -3,10 +3,22 @@ import numpy as np
 
 
 def load_image(path):
-    image = cv2.imdecode(
-        np.fromfile(path, dtype=np.uint8),
-        cv2.IMREAD_COLOR
-    )
+    try:
+        data = np.fromfile(path, dtype=np.uint8)
+    except OSError:
+        raise ValueError("Image file not found or inaccessible.")
+
+    if data.size == 0:
+        raise ValueError("Image file is empty.")
+
+    image = cv2.imdecode(data, cv2.IMREAD_COLOR)
+
+    if image is None:
+        raise ValueError("Invalid or corrupted image file.")
+
+    if min(image.shape[:2]) < 32:
+        raise ValueError("Image is too small.")
+
     return image
 
 
@@ -16,7 +28,8 @@ def resize_preview(image):
 
     return cv2.resize(
         image,
-        (int(w * scale), int(h * scale))
+        (max(1, int(w * scale)),
+         max(1, int(h * scale)))
     )
 
 
@@ -150,11 +163,12 @@ def apply_scan_filters(image):
 
 
 def main():
-    path = input("Enter image path: ").strip('"')
-    image = load_image(path)
+    path = input("Enter image path: ").strip().strip('"')
 
-    if image is None:
-        print("Failed to load image.")
+    try:
+        image = load_image(path)
+    except (ValueError, cv2.error) as error:
+        print(error)
         return
 
     document = detect_document(image)

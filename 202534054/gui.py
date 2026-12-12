@@ -118,14 +118,15 @@ class DocumentScanner:
             return
 
         self.results.clear()
+
+        self.original_label.configure(image="")
+        self.original_label.image = None
+
         self.result_label.configure(image="")
         self.result_label.image = None
 
         try:
             image = load_image(path)
-
-            if image is None:
-                raise ValueError("Failed to load image.")
 
             self.show_image(image, self.original_label)
 
@@ -133,10 +134,12 @@ class DocumentScanner:
 
             if document is None:
                 self.status.set("Document not detected.")
+
                 messagebox.showwarning(
                     "Warning",
                     "Document not detected."
                 )
+
                 return
 
             detected = image.copy()
